@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SCC Sentinel - Settings</title>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body {
+        background: #020617;
+        font-family: ui-monospace, monospace;
+        color: #e2e8f0;
+        padding: 32px;
+        max-width: 600px;
+        margin: 0 auto;
+      }
+      h1 {
+        font-size: 20px;
+        color: #6366f1;
+        letter-spacing: 0.1em;
+        margin-bottom: 8px;
+      }
+      .subtitle {
+        color: #64748b;
+        font-size: 12px;
+        margin-bottom: 32px;
+      }
+      .section {
+        background: #0f172a;
+        border: 1px solid #1e293b;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 16px;
+      }
+      .section-title {
+        font-size: 12px;
+        font-weight: 600;
+        color: #94a3b8;
+        margin-bottom: 16px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      .form-group {
+        margin-bottom: 16px;
+      }
+      .form-group:last-child {
+        margin-bottom: 0;
+      }
+      label {
+        display: block;
+        font-size: 11px;
+        color: #64748b;
+        margin-bottom: 6px;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+      input[type="text"], select {
+        width: 100%;
+        padding: 10px 12px;
+        background: #020617;
+        border: 1px solid #334155;
+        border-radius: 6px;
+        color: #e2e8f0;
+        font-family: inherit;
+        font-size: 13px;
+      }
+      input[type="text"]:focus, select:focus {
+        outline: none;
+        border-color: #6366f1;
+      }
+      .checkbox-group {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        accent-color: #6366f1;
+      }
+      .btn {
+        padding: 12px 24px;
+        border: none;
+        border-radius: 6px;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .btn-primary {
+        background: #4f46e5;
+        color: white;
+      }
+      .btn-primary:hover {
+        background: #4338ca;
+      }
+      .saved-notice {
+        display: none;
+        color: #10b981;
+        font-size: 12px;
+        margin-left: 12px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>SCC SENTINEL SETTINGS</h1>
+    <p class="subtitle">Configure monitoring preferences and integrations</p>
+
+    <div class="section">
+      <div class="section-title">AI Integration</div>
+      <div class="form-group">
+        <label>Gemini API Key</label>
+        <input type="text" id="geminiKey" placeholder="Enter your Gemini API key">
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Notifications</div>
+      <div class="form-group">
+        <label>Slack Webhook URL</label>
+        <input type="text" id="slackWebhook" placeholder="https://hooks.slack.com/...">
+      </div>
+      <div class="form-group">
+        <div class="checkbox-group">
+          <input type="checkbox" id="soundEnabled" checked>
+          <label style="margin: 0">Enable audio alerts</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Default Persona</div>
+      <div class="form-group">
+        <label>Mode</label>
+        <select id="defaultMode">
+          <option value="clinical">Clinical (Standard)</option>
+          <option value="surgeon">Surgeon (Minimal)</option>
+          <option value="admin">Admin (Verbose)</option>
+        </select>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" id="save">Save Settings</button>
+    <span class="saved-notice" id="savedNotice">Settings saved!</span>
+
+    <script>
+      // Load saved settings
+      chrome.storage.sync.get([
+        'geminiKey', 'slackWebhook', 'soundEnabled', 'defaultMode'
+      ], (data) => {
+        if (data.geminiKey) document.getElementById('geminiKey').value = data.geminiKey;
+        if (data.slackWebhook) document.getElementById('slackWebhook').value = data.slackWebhook;
+        if (data.soundEnabled !== undefined) document.getElementById('soundEnabled').checked = data.soundEnabled;
+        if (data.defaultMode) document.getElementById('defaultMode').value = data.defaultMode;
+      });
+
+      // Save settings
+      document.getElementById('save').addEventListener('click', () => {
+        chrome.storage.sync.set({
+          geminiKey: document.getElementById('geminiKey').value,
+          slackWebhook: document.getElementById('slackWebhook').value,
+          soundEnabled: document.getElementById('soundEnabled').checked,
+          defaultMode: document.getElementById('defaultMode').value
+        }, () => {
+          const notice = document.getElementById('savedNotice');
+          notice.style.display = 'inline';
+          setTimeout(() => notice.style.display = 'none', 2000);
+        });
+      });
+    </script>
+  </body>
+</html>

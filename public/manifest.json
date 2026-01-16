@@ -1,0 +1,130 @@
+{
+  "manifest_version": 3,
+  "name": "Perfect Browser Partner",
+  "version": "2.0.0",
+  "description": "Real-time correlation engine with predictive analytics for medical workflow monitoring. Tracks patient journeys across Athena EMR, Plaud AI, and Surgical Command Center.",
+  "author": "Anthropic Medical Systems",
+  
+  "permissions": [
+    "storage",
+    "tabs",
+    "activeTab",
+    "alarms",
+    "notifications",
+    "sidePanel",
+    "nativeMessaging",
+    "scripting",
+    "debugger"
+  ],
+  
+  "optional_permissions": [
+    "clipboardWrite"
+  ],
+  
+  "host_permissions": [
+    "https://athenahealth.com/*",
+    "https://*.athenahealth.com/*",
+    "https://app.ultralinq.net/*",
+    "http://100.101.184.20:*/*",
+    "http://100.75.237.36:*/*",
+    "http://localhost:*/*",
+    "http://127.0.0.1:*/*"
+  ],
+  
+  "background": {
+    "service_worker": "background/service-worker.js"
+  },
+  
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.athenahealth.com/*"
+      ],
+      "js": ["content/athena-interceptor.js"],
+      "css": ["content/partner-overlay.css"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://app.ultralinq.net/*"
+      ],
+      "js": ["content/ultralinq-interceptor.js"],
+      "css": ["content/partner-overlay.css"],
+      "run_at": "document_start"
+    }
+  ],
+  
+  "action": {
+    "default_popup": "popup/index.html",
+    "default_icon": {
+      "16": "icons/partner-16.png",
+      "32": "icons/partner-32.png",
+      "48": "icons/partner-48.png",
+      "128": "icons/partner-128.png"
+    },
+    "default_title": "Perfect Browser Partner"
+  },
+  
+  "side_panel": {
+    "default_path": "sidepanel/index.html"
+  },
+  
+  "icons": {
+    "16": "icons/partner-16.png",
+    "32": "icons/partner-32.png",
+    "48": "icons/partner-48.png",
+    "128": "icons/partner-128.png"
+  },
+  
+  "options_page": "options/index.html",
+  
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "content/partner-overlay.css",
+        "assets/*"
+      ],
+      "matches": [
+        "https://*.athenahealth.com/*",
+        "https://app.ultralinq.net/*"
+      ]
+    }
+  ],
+  
+  "commands": {
+    "toggle-partner-panel": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+P",
+        "mac": "Command+Shift+P"
+      },
+      "description": "Toggle Partner side panel"
+    },
+    "toggle-surgeon-mode": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+S",
+        "mac": "Command+Shift+S"
+      },
+      "description": "Toggle Surgeon mode (minimal distractions)"
+    },
+    "quick-save": {
+      "suggested_key": {
+        "default": "Ctrl+Shift+U",
+        "mac": "Command+Shift+U"
+      },
+      "description": "Quick save current procedure"
+    }
+  },
+  
+  "externally_connectable": {
+    "matches": [
+      "http://localhost:*/*",
+      "http://127.0.0.1:*/*"
+    ]
+  },
+  
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  },
+  
+  "minimum_chrome_version": "116"
+}

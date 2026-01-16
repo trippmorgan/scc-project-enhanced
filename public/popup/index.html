@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SCC Sentinel</title>
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body {
+        width: 360px;
+        height: 500px;
+        background: #020617;
+        font-family: ui-monospace, monospace;
+        color: #e2e8f0;
+      }
+      .popup-header {
+        padding: 16px;
+        border-bottom: 1px solid #1e293b;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .popup-logo {
+        width: 32px;
+        height: 32px;
+        background: linear-gradient(135deg, #4f46e5, #6366f1);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+      }
+      .popup-title {
+        font-size: 14px;
+        font-weight: 700;
+        color: #6366f1;
+        letter-spacing: 0.1em;
+      }
+      .popup-subtitle {
+        font-size: 10px;
+        color: #64748b;
+      }
+      .popup-content {
+        padding: 16px;
+      }
+      .status-card {
+        background: #0f172a;
+        border: 1px solid #1e293b;
+        border-radius: 8px;
+        padding: 16px;
+        margin-bottom: 12px;
+      }
+      .status-label {
+        font-size: 9px;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        margin-bottom: 4px;
+      }
+      .status-value {
+        font-size: 18px;
+        font-weight: 700;
+      }
+      .status-nominal { color: #10b981; }
+      .status-listening { color: #10b981; }
+      .status-warning { color: #f59e0b; }
+      .status-critical { color: #ef4444; }
+      .btn {
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 8px;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+      .btn-primary {
+        background: #4f46e5;
+        color: white;
+      }
+      .btn-primary:hover {
+        background: #4338ca;
+      }
+      .stats-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin-bottom: 16px;
+      }
+      .stat-box {
+        background: #0f172a;
+        border: 1px solid #1e293b;
+        border-radius: 6px;
+        padding: 12px;
+        text-align: center;
+      }
+      .stat-number {
+        font-size: 20px;
+        font-weight: 700;
+        color: #e2e8f0;
+      }
+      .stat-label {
+        font-size: 9px;
+        color: #64748b;
+        text-transform: uppercase;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="popup-header">
+      <div class="popup-logo">S</div>
+      <div>
+        <div class="popup-title">SCC SENTINEL</div>
+        <div class="popup-subtitle">v2.1 Hybrid</div>
+      </div>
+    </div>
+    <div class="popup-content">
+      <div class="status-card">
+        <div class="status-label">System Status</div>
+        <div class="status-value status-listening" id="status">LISTENING</div>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-number" id="eventCount">0</div>
+          <div class="stat-label">Events</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-number" id="alertCount">0</div>
+          <div class="stat-label">Alerts</div>
+        </div>
+      </div>
+      <button class="btn btn-primary" id="openPanel">Open Full Dashboard</button>
+    </div>
+    <script>
+      let eventCount = 0;
+      let alertCount = 0;
+
+      // Connect to background
+      const port = chrome.runtime.connect({ name: 'popup' });
+
+      port.onMessage.addListener((message) => {
+        if (message.type === 'SCC_DEBUG_API') {
+          eventCount++;
+          document.getElementById('eventCount').textContent = eventCount;
+
+          if (message.status >= 500 || message.status === 'FAILURE') {
+            alertCount++;
+            document.getElementById('alertCount').textContent = alertCount;
+            document.getElementById('status').textContent = 'WARNING';
+            document.getElementById('status').className = 'status-value status-warning';
+          }
+        }
+
+        if (message.type === 'BUFFERED_EVENTS') {
+          eventCount = message.events.length;
+          document.getElementById('eventCount').textContent = eventCount;
+        }
+      });
+
+      port.postMessage({ type: 'GET_BUFFERED_EVENTS' });
+
+      // Open sidepanel
+      document.getElementById('openPanel').addEventListener('click', () => {
+        chrome.tabs.query({ active: true, currentWindow: true }, (tabs) => {
+          chrome.sidePanel.open({ tabId: tabs[0].id });
+          window.close();
+        });
+      });
+    </script>
+  </body>
+</html>

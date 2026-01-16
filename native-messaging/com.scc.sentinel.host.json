@@ -1,0 +1,9 @@
+{
+  "name": "com.scc.sentinel.host",
+  "description": "SCC Sentinel Native Messaging Host - Enables Claude Code CLI integration",
+  "path": "/Users/trippmorgan/Downloads/scc-project-enhanced/native-messaging/host.cjs",
+  "type": "stdio",
+  "allowed_origins": [
+    "chrome-extension://EXTENSION_ID_PLACEHOLDER/"
+  ]
+}

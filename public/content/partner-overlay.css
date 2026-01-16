@@ -1,0 +1,33 @@
+/* SCC Sentinel - Minimal overlay styles for injected UI elements */
+
+.scc-sentinel-badge {
+  position: fixed;
+  bottom: 16px;
+  right: 16px;
+  z-index: 999999;
+  background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%);
+  color: white;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-family: ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  box-shadow: 0 4px 12px rgba(79, 70, 229, 0.4);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.scc-sentinel-badge:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.5);
+}
+
+.scc-sentinel-badge--critical {
+  background: linear-gradient(135deg, #dc2626 0%, #ef4444 100%);
+  animation: scc-pulse 1s infinite;
+}
+
+@keyframes scc-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}

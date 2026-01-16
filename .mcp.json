@@ -1,0 +1,60 @@
+{
+  "$schema": "https://modelcontextprotocol.io/schemas/mcp-config.json",
+  "mcpServers": {
+    "claude-team": {
+      "type": "stdio",
+      "command": "node",
+      "args": ["/Users/trippmorgan/claude-team/out/claude-team-mcp-server.js"],
+      "env": {
+        "TEAM_HUB_PORT": "3847"
+      },
+      "description": "Claude Team coordination hub"
+    },
+    "browser-bridge": {
+      "command": "node",
+      "args": ["./mcp-servers/browser-bridge/dist/index.js"],
+      "env": {
+        "CHROME_EXTENSION_PORT": "8080",
+        "SCC_BACKEND_URL": "http://localhost:3002",
+        "CLAUDE_TEAM_HUB": "http://localhost:4847"
+      },
+      "description": "Chrome extension bridge for browser automation"
+    },
+    "athena-shadow": {
+      "command": "node",
+      "args": ["./mcp-servers/athena-shadow/dist/index.js"],
+      "env": {
+        "FHIR_SERVER": "http://localhost:8081",
+        "CLAUDE_TEAM_HUB": "http://localhost:4847"
+      },
+      "description": "Clinical data capture and FHIR transformation"
+    }
+  },
+  "allowedTools": [
+    "mcp__claude-team__ask_team_claude",
+    "mcp__claude-team__share_with_team",
+    "mcp__claude-team__get_team_status",
+    "mcp__claude-team__request_code_review",
+    "mcp__browser-bridge__browser_navigate",
+    "mcp__browser-bridge__browser_click",
+    "mcp__browser-bridge__browser_type",
+    "mcp__browser-bridge__browser_screenshot",
+    "mcp__browser-bridge__browser_get_dom",
+    "mcp__browser-bridge__browser_get_console",
+    "mcp__browser-bridge__browser_execute_script",
+    "mcp__browser-bridge__browser_get_tabs",
+    "mcp__browser-bridge__athena_capture_patient",
+    "mcp__browser-bridge__athena_search_patient",
+    "mcp__browser-bridge__athena_navigate_chart",
+    "mcp__athena-shadow__store_patient_data",
+    "mcp__athena-shadow__transform_to_fhir",
+    "mcp__athena-shadow__validate_icd10",
+    "mcp__athena-shadow__validate_cpt",
+    "mcp__athena-shadow__search_icd10",
+    "mcp__athena-shadow__search_cpt",
+    "mcp__athena-shadow__track_journey_event",
+    "mcp__athena-shadow__get_journey_timeline",
+    "mcp__athena-shadow__analyze_clinical_data",
+    "mcp__athena-shadow__submit_to_fhir_server"
+  ]
+}
